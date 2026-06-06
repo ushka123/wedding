@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>მინდია & ნინი - საქორწილო მოსაწვევი</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* პირველი ფონტი (მაგალითად, სათაურებისთვის) */
+@font-face {
+    font-family: 'MyGeoSerif'; /* შეგიძლია დაარქვა ნებისმიერი სახელი */
+    src: url('LGVBebasNeueBold-73130894047.ttf') format('truetype'); /* ზუსტად მიუთითე ფაილის სახელი და გზა */
+    font-weight: normal;
+    font-style: normal;
+}
+
+/* მეორე ფონტი (მაგალითად, ჩვეულებრივი ტექსტებისთვის) */
+@font-face {
+    font-family: 'MyGeoSans';
+    src: url('MCh Ma Si Vardi Serif-25315667570.otf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+        #main-content::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    
+    /* აქ ჩასვამ შენი ფოტოს ლინკს ან სახელს */
+    background-image: url('https://images.rawpixel.com/image_800/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvcGRmbG93ZXJzZXQxNC1wb3ItMTMtbC5qcGc.jpg'); 
+    
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    
+    /* სასურველია ფიქსირებული იყოს და სქროლვისას ლამაზად იდგეს (Parallax ეფექტი) */
+    background-attachment: fixed; 
+    
+    /* აქ აკონტროლებ ფოტოს სიკაშკაშეს (0.0 ძალიან მკრთალია, 1.0 სრულიად ხილული) */
+    opacity: 0.15; 
+    
+    /* ვაყენებთ ყველაფრის უკან */
+    z-index: 0; 
+    pointer-events: none; 
+}
+     :root {
+    --ivory: #FDFBF7;        
+    --emboss-bg: #F5EFEB;    
+    --gold: #C29B4A;          
+    --gold-light: #D4AF37;    
+    --text-dark: #3B332A;    
+    
+    /* აი აქ ვცვლით Google ფონტებს ჩვენი ფონტებით */
+    --font-serif: 'MyGeoSerif', serif; 
+    --font-sans: 'MyGeoSans', sans-serif;
+}
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* Snap Scrolling */
+        html {
+            scroll-snap-type: y mandatory;
+        }
+
+        body {
+            background-color: var(--ivory);
+            color: var(--text-dark);
+            font-family: var(--font-sans);
+            overflow-x: hidden;
+            overflow-y: hidden; /* იბლოკება სქროლვა ვიდეოს დასრულებამდე */
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- ახალი სასტარტო ვიდეოს სტილები (სრულიად რესფონსიული) --- */
+       #intro-video-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 9999;
+    background-color: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    opacity: 0; /* აი ეს ხაზი უნდა დაამატო */
+    transition: opacity 1.5s ease, visibility 1.5s; /* 1.5s უფრო რბილს გახდის გამოჩენას */
+}
+
+#intro-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* ეს არის მთავარი გასაღები - ვიდეო არ დამახინჯდება და გაავსებს არეს */
+    object-position: center; /* ცენტრში მოაქცევს ვიდეოს */
+}
+
+        /* --- ვიდეო ბექგრაუნდი მთავარ გვერდზე --- */
+        #hero { 
+            position: relative; height: 100vh; display: flex; 
+            flex-direction: column; justify-content: center; align-items: center; 
+            overflow: hidden; scroll-snap-align: start;
+        }
+
+        #hero-video {
+            position: absolute; top: 50%; left: 50%; width: 100vw; height: 100vh;
+            object-fit: cover; transform: translate(-50%, -50%); z-index: -2;
+        }
+
+        .video-overlay {
+            position: absolute; inset: 0; z-index: -1;
+            background: linear-gradient(to bottom, rgba(30,25,20,0.3) 0%, rgba(30,25,20,0.6) 100%);
+        }
+
+        .hero-content {
+            z-index: 2; text-align: center; color: var(--ivory);
+            text-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        
+        .names-title { 
+            font-family: var(--font-serif); font-style: italic; font-weight: 600;
+            font-size: clamp(4rem, 10vw, 7rem); color: var(--ivory); 
+            line-height: 1.1; margin-bottom: 30px;
+        }
+
+        .wedding-date { 
+            font-family: var(--font-sans); font-weight: 400; letter-spacing: 8px; 
+            font-size: 1.2rem; text-transform: uppercase; margin-bottom: 40px; color: var(--gold-light);
+        }
+        
+        .countdown { display: flex; gap: 20px; justify-content: center; margin-top: 30px; }
+        .cd-box { min-width: 75px; }
+        .cd-num { font-family: var(--font-serif); font-size: 3.5rem; color: var(--ivory); font-weight: 400; }
+        .cd-label { font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; opacity: 0.9; }
+
+        /* --- მთავარი კონტენტი --- */
+        #main-content { position: relative; opacity: 0; visibility: hidden; z-index: 10; transition: opacity 2s ease 0.5s; background: var(--ivory); }
+        
+        #roses-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 2s ease 1s; }
+        .bg-rose { position: absolute; width: 350px; opacity: 0.03; transition: transform 0.1s linear; }
+
+        section { 
+            position: relative; z-index: 5; padding: 120px 20px; max-width: 850px; 
+            margin: 0 auto; text-align: center; min-height: 100vh; display: flex; 
+            flex-direction: column; justify-content: center;
+            scroll-snap-align: start; scroll-snap-stop: always;
+        }
+        
+        .fade-in { opacity: 0; transform: translateY(60px); transition: opacity 1.5s cubic-bezier(0.25, 1, 0.5, 1), transform 1.5s cubic-bezier(0.25, 1, 0.5, 1); }
+        .fade-in.active { opacity: 1; transform: translateY(0); }
+
+        .section-header { font-family: var(--font-serif); font-size: 3.8rem; font-style: italic; color: var(--gold); margin-bottom: 60px; font-weight: 400; }
+
+        .program-list { position: relative; max-width: 450px; margin: 0 auto; text-align: left; border-left: 2px solid rgba(194, 155, 74, 0.3); padding-left: 45px; }
+        .program-step { margin-bottom: 60px; position: relative; }
+        .program-step:last-child { margin-bottom: 0; }
+        .program-step::before { content: ''; position: absolute; left: -52px; top: 12px; width: 12px; height: 12px; background: var(--gold); border-radius: 50%; box-shadow: 0 0 0 6px var(--ivory); }
+        .step-time { font-family: var(--font-serif); font-size: 2.5rem; color: var(--gold); font-style: italic; line-height: 1; }
+        .step-info { font-size: 1.2rem; margin-top: 8px; font-weight: 400; letter-spacing: 0.5px; }
+
+        .map-frame { width: 100%; height: 350px; background: #F5EFEB; border: 1px solid rgba(194, 155, 74, 0.2); margin: 40px 0; display: flex; justify-content: center; align-items: center; border-radius: 4px; overflow: hidden; position: relative; }
+        
+        .btn-elegant { display: inline-block; padding: 20px 50px; border: 1px solid var(--gold); color: var(--gold); text-decoration: none; letter-spacing: 3px; text-transform: uppercase; font-size: 0.9rem; background: transparent; transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1); cursor: pointer; width: 100%; font-weight: 500; }
+        .btn-elegant:hover { background: var(--gold); color: white; transform: translateY(-4px); box-shadow: 0 15px 30px rgba(194, 155, 74, 0.2); }
+        
+        .input-minimal { width: 100%; padding: 20px 0; border: none; border-bottom: 1px solid rgba(59, 51, 42, 0.2); background: transparent; font-family: var(--font-sans); font-size: 1.3rem; text-align: center; outline: none; margin-bottom: 50px; color: var(--text-dark); transition: border-color 0.4s; }
+        .input-minimal:focus { border-color: var(--gold); }
+
+        footer { 
+            padding: 100px 20px; text-align: center; border-top: 1px solid rgba(194, 155, 74, 0.2); 
+            background: #F8F5F1; position: relative; z-index: 5; 
+            scroll-snap-align: start; min-height: 50vh; display: flex; 
+            flex-direction: column; justify-content: center;
+        }
+        
+        #scroll-indicator {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            color: var(--ivory); z-index: 6000; display: none; flex-direction: column; align-items: center;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5); transition: opacity 0.5s ease;
+        }
+        #scroll-indicator span { font-size: 0.75rem; font-family: var(--font-sans); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 8px; opacity: 0.9; }
+        .bounce-arrow { font-size: 1.5rem; animation: bounce 2s infinite; }
+
+        @keyframes bounce { 
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 
+            40% { transform: translateY(-10px); } 
+            60% { transform: translateY(-5px); } 
+        }
+
+        @media (max-width: 600px) {
+            .names-title { font-size: 4rem; }
+            section { padding: 90px 20px; }
+            .program-list { padding-left: 35px; }
+            .program-step::before { left: -42px; }
+        }
+        
+        
+    </style>
+</head>
+<body>
+
+    <audio id="wedding-audio" loop>
+        <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lounge-music-113885.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="intro-video-container">
+        <video id="intro-video" muted playsinline>
+            <source src="konverti.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <div id="scroll-indicator">
+        <span>ჩამოსქროლეთ</span>
+        <i class="fa-solid fa-chevron-down bounce-arrow"></i>
+    </div>
+
+    <div id="roses-bg">
+        <img src="https://img.icons8.com/ios/500/C29B4A/rose-outline.png" class="bg-rose" style="top: 10%; left: -10%;">
+        <img src="https://img.icons8.com/ios/500/C29B4A/rose-outline.png" class="bg-rose" style="top: 40%; right: -15%; width: 450px;">
+        <img src="https://img.icons8.com/ios/500/C29B4A/rose-outline.png" class="bg-rose" style="bottom: 10%; left: 5%; width: 300px;">
+    </div>
+
+    <div id="main-content">
+        
+        <section id="hero" style="padding: 0; max-width: 100%;">
+            <video autoplay loop muted playsinline id="hero-video">
+                <source src="videoo.mp4" type="video/mp4">
+            </video>  
+            <div class="video-overlay"></div>
+            
+            <div class="hero-content fade-in">
+                <p style="letter-spacing: 1px; opacity: 0.9; margin-bottom: 30px; font-size: 1.5rem; font-weight: 500;">გიწვევთ ქორწილში</p>
+                <h1 class="names-title">მინდია</h1>
+                  <h1 class="names-title">&</h1>
+                <h1 class="names-title">ნინი</h1>
+                <p class="wedding-date">5 სექტემბერი, 2026</p>
+                
+                <div class="countdown">
+                    <div class="cd-box"><span class="cd-num" id="d">00</span><br><span class="cd-label">დღე</span></div>
+                    <div class="cd-box"><span class="cd-num" id="h">00</span><br><span class="cd-label">საათი</span></div>
+                    <div class="cd-box"><span class="cd-num" id="m">00</span><br><span class="cd-label">წუთი</span></div>
+                    <div class="cd-box"><span class="cd-num" id="s">00</span><br><span class="cd-label">წამი</span></div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-header fade-in">პროგრამა</h2>
+            <div class="program-list">
+                <div class="program-step fade-in">
+                    <div class="step-time">14:00</div>
+                    <div class="step-info">ჯვრის წერა · ქაშვეთის ეკლესია</div>
+                </div>
+                <div class="program-step fade-in">
+                    <div class="step-time">17:00</div>
+                    <div class="step-info">ხელის მოწერის ცერემონია · მარანი</div>
+                </div>
+                <div class="program-step fade-in">
+                    <div class="step-time">18:00</div>
+                    <div class="step-info">სადღესასწაულო სუფრა · მარანი</div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-header fade-in">მისამართი</h2>
+            <div class="fade-in">
+                <p style="font-family: var(--font-serif); font-size: 3rem; font-style: italic; color: var(--gold);">მარანი ჰოლი</p>
+                <p style="margin-top: 10px; font-weight: 400; font-size: 1.1rem; opacity: 0.8;">აღმაშენებლის #156, მცხეთა</p>
+                
+              <div class="map-frame">
+    <iframe 
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2976.220677598687!2d45.4190589!3d41.9154388!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x404433b5c68eb68b%3A0x6b6d51187eb37d80!2sChateau%20Mere!5e0!3m2!1sen!2sge!4v1700000000000!5m2!1sen!2sge" 
+        width="100%" 
+        height="100%" 
+        style="border:0;" 
+        allowfullscreen="" 
+        loading="lazy" 
+        referrerpolicy="no-referrer-when-downgrade">
+    </iframe>
+</div>
+                
+                <a href="https://maps.app.goo.gl/uXiUbSX9aSsJd6Cn8" class="btn-elegant" style="width: auto;">რუკის ნახვა</a>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="section-header fade-in">დასტური</h2>
+            <div class="fade-in" style="max-width: 450px; margin: 0 auto;">
+                
+                <form id="rsvp-form">
+                    <input type="hidden" name="access_key" value="01d626e0-1c27-43bd-a7c7-85d8b0738937">
+                    <input type="hidden" name="subject" value="ახალი დასტური ქორწილზე!">
+                    
+                    <p style="margin-bottom: 40px; font-weight: 400; opacity: 0.8; letter-spacing: 0.5px; font-size: 1.1rem;">გთხოვთ დაგვიდასტუროთ მობრძანება</p>
+                    <input type="text" name="სტუმრის_სახელი" class="input-minimal" placeholder="თქვენი სახელი და გვარი" required>
+                    <button type="submit" class="btn-elegant" id="submit-btn">დადასტურება</button>
+                </form>
+
+            </div>
+        </section>
+
+        <footer>
+            <h2 style="font-family: var(--font-serif); font-size: 4rem; font-style: italic; color: var(--gold); opacity: 0.4;">მ & ნ</h2>
+            <p style="margin-top: 20px; font-weight: 400; font-size: 0.9rem; letter-spacing: 5px; opacity: 0.7;">2026 · სიყვარულით</p>
+        </footer>
+    </div>
+
+    <script>
+       const introVideoContainer = document.getElementById('intro-video-container');
+const introVideo = document.getElementById('intro-video'); 
+const mainContent = document.getElementById('main-content');
+        const rosesBg = document.getElementById('roses-bg');
+        const scrollIndicator = document.getElementById('scroll-indicator');
+        const audioEl = document.getElementById('wedding-audio');
+window.addEventListener('load', () => {
+            introVideoContainer.style.opacity = '1';
+        });
+        let introStarted = false;
+
+        // ახალი ლოგიკა კონვერტის ვიდეოსთვის
+        function playIntroVideo() {
+            if (introStarted) return; // არ მივცეთ უფლება ორჯერ გაეშვას
+            introStarted = true;
+
+            // ვიდეოს ჩართვა
+            introVideo.play().catch(e => console.log("Video play prevented: ", e));
+
+            // 1 წამის შემდეგ იწყება ფეიდ აუთი
+            setTimeout(() => {
+                introVideoContainer.style.opacity = '0';
+                introVideoContainer.style.visibility = 'hidden';
+            }, 500); // 500 მილიწამი = 0.5 წამი
+
+            // 2 წამის შემდეგ (ვიდეოს სრულად დასრულებისას) ვიდეო ქრება და ვლინდება მთავარი გვერდი
+            setTimeout(() => {
+                introVideoContainer.style.display = 'none';
+                
+                // მთავარი კონტენტის გამოჩენა
+                mainContent.style.visibility = 'visible';
+                mainContent.style.opacity = '1';
+                rosesBg.style.opacity = '1';
+                scrollIndicator.style.display = 'flex'; 
+                document.body.style.overflowY = 'auto'; // სქროლვის გააქტიურება
+                
+                // მუსიკის ჩართვის მცდელობა
+                audioEl.play().catch(() => { 
+                    console.log("Autoplay blocked. Audio will play on first user interaction."); 
+                    document.addEventListener('click', () => {
+                        audioEl.play();
+                    }, { once: true });
+                });
+            }, 2000); // 2000 მილიწამი = 2 წამი
+        }
+
+        // მოქმედება #1: თუ მომხმარებელმა დააკლიკა ეკრანს (2 წამამდე)
+        document.addEventListener('click', playIntroVideo, { once: true });
+
+        // მოქმედება #2: თუ მომხმარებელმა არ დააკლიკა 2 წამის განმავლობაში, იწყება ავტომატურად
+        setTimeout(() => {
+            playIntroVideo();
+        }, 8000);
+
+
+        const roses = document.querySelectorAll('.bg-rose');
+        const heroVideo = document.getElementById('hero-video');
+        
+        window.addEventListener('scroll', () => {
+            const scrollY = window.scrollY;
+            
+            if (scrollY > 50) {
+                scrollIndicator.style.opacity = '0';
+                scrollIndicator.style.pointerEvents = 'none';
+            } else {
+                scrollIndicator.style.opacity = '1';
+                scrollIndicator.style.pointerEvents = 'auto';
+            }
+            
+            roses.forEach((rose, i) => {
+                let speed = (i + 1) * 0.12;
+                rose.style.transform = `
+                    translateY(${scrollY * speed}px) 
+                    rotateX(${scrollY * speed * 0.3}deg) 
+                    rotateY(${scrollY * speed * 0.5}deg) 
+                    rotateZ(${scrollY * speed * 0.2}deg)
+                `;
+            });
+
+            if (heroVideo) {
+                heroVideo.style.transform = `translate(-50%, calc(-50% + ${scrollY * 0.3}px))`;
+            }
+        });
+
+        const wedDate = new Date("September 5, 2026 18:00:00 GMT+0400").getTime();
+        
+        setInterval(() => {
+            const diff = wedDate - new Date().getTime();
+            if (diff > 0) {
+                document.getElementById('d').innerText = Math.floor(diff / 86400000).toString().padStart(2, '0');
+                document.getElementById('h').innerText = Math.floor((diff % 86400000) / 3600000).toString().padStart(2, '0');
+                document.getElementById('m').innerText = Math.floor((diff % 3600000) / 60000).toString().padStart(2, '0');
+                document.getElementById('s').innerText = Math.floor((diff % 60000) / 1000).toString().padStart(2, '0');
+            }
+        }, 1000);
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('active'); });
+        }, { threshold: 0.15 });
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        // --- მეილზე გაგზავნის ფუნქციონალი ფონურად (AJAX) ---
+        document.getElementById('rsvp-form').addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            
+            const btn = document.getElementById('submit-btn');
+            btn.innerText = 'იგზავნება...';
+            btn.disabled = true;
+
+            const formData = new FormData(this);
+
+            fetch('https://api.web3forms.com/submit', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert("დიდი მადლობა! თქვენი დასტური წარმატებით გაიგზავნა.");
+                    this.reset();
+                    btn.innerText = 'დადასტურება';
+                    btn.disabled = false;
+                } else {
+                    alert("შეცდომა გაგზავნისას. გთხოვთ შეამოწმოთ API გასაღები.");
+                    btn.innerText = 'დადასტურება';
+                    btn.disabled = false;
+                }
+            })
+            .catch(error => {
+                alert("შეცდომა გაგზავნისას. გთხოვთ სცადოთ თავიდან.");
+                btn.innerText = 'დადასტურება';
+                btn.disabled = false;
+            });
+        });
+    </script>
+</body>
+</html>
